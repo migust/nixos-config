@@ -1,0 +1,3 @@
+slstatus &
+picom --config /etc/picom.conf &
+feh --randomize --bg-fill /home/migust/Pictures/Wallpapers/* &

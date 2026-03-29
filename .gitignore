@@ -1,0 +1,8 @@
+.nvimlog
+*.tmp
+result
+result-*
+*.swp
+*.swo
+*.hm-backup
+flake.lock.pre-hm
