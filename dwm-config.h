@@ -59,7 +59,8 @@ static const Layout layouts[] = {
 /* commands */
 static char dmenumon[2] = "0"; /* component of dmenucmd, manipulated in spawn() */
 static const char *dmenucmd[]   = { "dmenu_run", "-i", "-m", dmenumon, "-fn", dmenufont, "-nb", col_gray1, "-nf", col_gray4, "-sb", col_cyan, "-sf", col_gray4, NULL };
-static const char *termcmd[]    = { "ghostty", NULL };
+static const char *termcmd[]    = { "alacritty", "--command", "/run/current-system/sw/bin/bash", "-lc", "exec \"$SHELL\"", NULL };
+static const char *tmuxtermcmd[] = { "alacritty", NULL };
 static const char *browsercmd[] = { "zen-beta", NULL };
 static const char *blankbrowsercmd[] = { "zen-beta", "--blank-window", NULL };
 static const char *flameshotcmd[] = { "flameshot", "gui", NULL };
@@ -70,6 +71,7 @@ static const Key keys[] = {
 	/* modifier                     key        function        argument */
 	{ MODKEY,                       XK_p,      spawn,          {.v = dmenucmd } },
 	{ MODKEY|ShiftMask,             XK_Return, spawn,          {.v = termcmd } },
+	{ MODKEY|ShiftMask,             XK_t,      spawn,          {.v = tmuxtermcmd } },
 	{ MODKEY,                       XK_b,      togglebar,      {0} },
 	{ MODKEY|ShiftMask,             XK_b,      spawn,          {.v = blankbrowsercmd } },
 	{ MODKEY|ShiftMask,             XK_s,      spawn,          {.v = flameshotcmd } },

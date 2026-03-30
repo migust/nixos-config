@@ -39,8 +39,9 @@ in
     conf = ./dwm-config.h;
   };
   services.xserver.xkb = {
-    layout = "us";
-    variant = "intl";
+    layout = "us,us";
+    variant = ",intl";
+    options = "grp:alt_space_toggle";
   };
 
   services.printing.enable = true;
@@ -98,6 +99,7 @@ in
     tree-sitter
     bubblewrap
     ghostty
+    alacritty
     tmux
     dmenu
     fzf
@@ -124,6 +126,7 @@ in
     anydesk
     opencode
     gnome-boxes
+    kanata
   ]);
 
   virtualisation.docker.enable = true;
@@ -290,6 +293,11 @@ in
   programs.wireshark.enable = true;
 
   hardware.brillo.enable = true;
+
+  services.kanata = {
+    enable = true;
+    keyboards.default.configFile = ./home/kanata/kanata.kbd;
+  };
 
   environment.etc."picom.conf".source = ./picom.conf;
 }

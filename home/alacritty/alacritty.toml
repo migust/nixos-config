@@ -1,0 +1,299 @@
+[env]
+TERM = "xterm-256color"
+
+[window]
+decorations = "None"
+dynamic_title = true
+padding = { x = 0, y = 0 }
+opacity = 0.95
+
+[font]
+size = 12.0
+
+[font.normal]
+family = "JetBrainsMono Nerd Font"
+style = "Regular"
+
+[font.offset]
+x = 0
+y = 1
+
+[colors.primary]
+background = "#1f2430"
+foreground = "#c8d3f5"
+
+[colors.cursor]
+text = "#1f2430"
+cursor = "#82aaff"
+
+[colors.normal]
+black = "#1b1d26"
+red = "#ff757f"
+green = "#c3e88d"
+yellow = "#ffc777"
+blue = "#82aaff"
+magenta = "#c099ff"
+cyan = "#86e1fc"
+white = "#d5d8da"
+
+[colors.bright]
+black = "#444a73"
+red = "#ff8b92"
+green = "#c7fb6d"
+yellow = "#ffd8ab"
+blue = "#9ab8ff"
+magenta = "#caabff"
+cyan = "#b2ebff"
+white = "#f0f0f0"
+
+[selection]
+save_to_clipboard = true
+
+[scrolling]
+history = 100000
+multiplier = 3
+
+[terminal]
+
+[terminal.shell]
+program = "/home/migust/.local/bin/tmux-main-client"
+
+[[keyboard.bindings]]
+key = "Space"
+mods = "Control|Shift"
+action = "ToggleViMode"
+
+[[keyboard.bindings]]
+key = "Escape"
+mode = "Vi"
+action = "ToggleViMode"
+
+[[keyboard.bindings]]
+key = "H"
+mode = "Vi"
+action = "Left"
+
+[[keyboard.bindings]]
+key = "J"
+mode = "Vi"
+action = "Down"
+
+[[keyboard.bindings]]
+key = "K"
+mode = "Vi"
+action = "Up"
+
+[[keyboard.bindings]]
+key = "L"
+mode = "Vi"
+action = "Right"
+
+[[keyboard.bindings]]
+key = "B"
+mode = "Vi"
+action = "WordLeft"
+
+[[keyboard.bindings]]
+key = "W"
+mode = "Vi"
+action = "WordRight"
+
+[[keyboard.bindings]]
+key = "E"
+mode = "Vi"
+action = "WordRightEnd"
+
+[[keyboard.bindings]]
+key = "Key0"
+mode = "Vi"
+action = "First"
+
+[[keyboard.bindings]]
+key = "Key4"
+mods = "Shift"
+mode = "Vi"
+action = "Last"
+
+[[keyboard.bindings]]
+key = "V"
+mode = "Vi"
+action = "ToggleNormalSelection"
+
+[[keyboard.bindings]]
+key = "V"
+mods = "Shift"
+mode = "Vi"
+action = "ToggleLineSelection"
+
+[[keyboard.bindings]]
+key = "V"
+mods = "Control"
+mode = "Vi"
+action = "ToggleBlockSelection"
+
+[[keyboard.bindings]]
+key = "Y"
+mode = "Vi"
+action = "Copy"
+
+[[keyboard.bindings]]
+key = "Slash"
+mode = "Vi"
+action = "SearchForward"
+
+[[keyboard.bindings]]
+key = "Slash"
+mods = "Shift"
+mode = "Vi"
+action = "SearchBackward"
+
+[[keyboard.bindings]]
+key = "N"
+mode = "Vi"
+action = "SearchNext"
+
+[[keyboard.bindings]]
+key = "N"
+mods = "Shift"
+mode = "Vi"
+action = "SearchPrevious"
+
+[[keyboard.bindings]]
+key = "Z"
+mode = "Vi"
+action = "CenterAroundViCursor"
+
+[[keyboard.bindings]]
+key = "Slash"
+mods = "Control"
+action = "SearchForward"
+
+[[keyboard.bindings]]
+key = "Slash"
+mods = "Control|Shift"
+action = "SearchBackward"
+
+[[keyboard.bindings]]
+key = "H"
+mods = "Control|Shift"
+chars = "\u0002\u001b[D"
+
+[[keyboard.bindings]]
+key = "J"
+mods = "Control|Shift"
+chars = "\u0002\u001b[B"
+
+[[keyboard.bindings]]
+key = "K"
+mods = "Control|Shift"
+chars = "\u0002\u001b[A"
+
+[[keyboard.bindings]]
+key = "L"
+mods = "Control|Shift"
+chars = "\u0002\u001b[C"
+
+[[keyboard.bindings]]
+key = "-"
+mods = "Control|Shift"
+chars = "\u0002\""
+
+[[keyboard.bindings]]
+key = "_"
+mods = "Control|Shift"
+chars = "\u0002\""
+
+[[keyboard.bindings]]
+key = "+"
+mods = "Control|Shift"
+chars = "\u0002%"
+
+[[keyboard.bindings]]
+key = "T"
+mods = "Control|Shift"
+chars = "\u0002c"
+
+[[keyboard.bindings]]
+key = "X"
+mods = "Control|Shift"
+chars = "\u0002x"
+
+[[keyboard.bindings]]
+key = "Z"
+mods = "Control|Shift"
+chars = "\u0002z"
+
+[[keyboard.bindings]]
+key = "N"
+mods = "Control|Shift"
+chars = "\u0002n"
+
+[[keyboard.bindings]]
+key = "P"
+mods = "Control|Shift"
+chars = "\u0002p"
+
+[[keyboard.bindings]]
+key = "O"
+mods = "Control|Shift"
+chars = "\u0002o"
+
+[[keyboard.bindings]]
+key = "!"
+mods = "Control|Shift"
+chars = "\u00021"
+
+[[keyboard.bindings]]
+key = "@"
+mods = "Control|Shift"
+chars = "\u00022"
+
+[[keyboard.bindings]]
+key = "#"
+mods = "Control|Shift"
+chars = "\u00023"
+
+[[keyboard.bindings]]
+key = "$"
+mods = "Control|Shift"
+chars = "\u00024"
+
+[[keyboard.bindings]]
+key = "%"
+mods = "Control|Shift"
+chars = "\u00025"
+
+[[keyboard.bindings]]
+key = "^"
+mods = "Control|Shift"
+chars = "\u00026"
+
+[[keyboard.bindings]]
+key = "&"
+mods = "Control|Shift"
+chars = "\u00027"
+
+[[keyboard.bindings]]
+key = "*"
+mods = "Control|Shift"
+chars = "\u00028"
+
+[[keyboard.bindings]]
+key = "("
+mods = "Control|Shift"
+chars = "\u00029"
+
+[[keyboard.bindings]]
+key = ")"
+mods = "Control|Shift"
+chars = "\u00020"
+
+[[keyboard.bindings]]
+key = ";"
+mods = "Control|Shift"
+chars = "\u0002;"
+
+[[keyboard.bindings]]
+key = "["
+mods = "Control|Shift"
+chars = "\u0002["

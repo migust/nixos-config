@@ -1,0 +1,90 @@
+;; defsrc is still necessary
+(defcfg
+  process-unmapped-keys yes
+)
+
+(defsrc
+  grv  1    2    3    4    5    6    7    8    9    0    -    =    bspc  nlck kp/ kp* kp-
+  tab  q    w    e    r    t    y    u    i    o    p    [    ]    \     kp7  kp8 kp9 kp+
+  caps a    s    d    f    g    h    j    k    l    ;    '    ret        kp4  kp5 kp6
+  lsft z    x    c    v    b    n    m    ,    .    /    rsft            kp1  kp2 kp3 kprt
+  lctl lmet lalt           spc            ralt menu rctl                 kp0  kp.
+)
+(defvar
+  tap-time 175
+  hold-time 230
+)
+
+;; Layout hibrido: Caps como Caps/Meta, capas para navegacion, numeros y simbolos.
+(defalias
+  ;  (tap-hold $tap-time $hold-time ; (layer-toggle nav))
+  g  (tap-hold $tap-time $hold-time g (layer-toggle fns))
+  r  (tap-hold $tap-time $hold-time r (layer-toggle symbols))
+  /  (tap-hold $tap-time $hold-time / (layer-toggle numbers))
+  caps (tap-hold $tap-time $hold-time caps lmet)
+
+  dollar S-4
+  arrow (macro - S-.)
+  dcolon (macro S-; S-;)
+  fat-arrow (macro = S-.)
+  lpar S-9
+  rpar S-0
+  lbrace S-[
+  rbrace S-]
+  lsqb [
+  rsqb ]
+  at S-2
+  hash S-3
+  pipe S-\
+  underscore S--
+  virgulilla (macro S-grv S-grv)
+  plus S-=
+  asterisk S-8
+  percent S-5
+
+)
+(deflayer base
+
+  grv  1    2    3    4    5    6    7    8    9    0    -    =    bspc  nlck kp/ kp* kp-
+  tab  q    w    e    @r   t    y    u    i    o    p    [    ]    \     kp7  kp8 kp9 kp+
+ @caps a    s    d    f   @g   h    j    k    l   @;     '   ret        kp4  kp5 kp6
+  lsft z    x    c    v    b    n    m    ,    .   @/    rsft            kp1  kp2 kp3 kprt
+  lctl lmet  lalt          spc           ralt rmet rctl                 kp0  kp.
+
+)
+
+;; Simbolos frecuentes para PHP, Laravel y edicion de codigo.
+(deflayer symbols
+  _       _        _        _        _    _    _        _         _        _           _            _          _    _             _ _ _ _
+  _       _        _        _        _    _    @dollar  @arrow    @fat-arrow @dcolon   @at          @hash     _    _             _ _ _ _
+  esc     _        _        _        _    _    @lpar    @rpar     @lbrace   @rbrace    @lsqb        @rsqb     _                  _ _ _
+  _       _        _        _        _    _    /        \         @pipe      @underscore _           _                        _ _ _ _
+  _       _        _                     _                  _        _           _                                 _ _
+)
+
+;; Capa numerica principal.
+(deflayer numbers
+  _       _        _        _        _    _    _      _       _     _      _       _       _    _             _ _ _ _
+  _       _        _        =      @percent @asterisk _      7       8     9      .       _       _    _             _ _ _ _
+  _      @plus     -       /        _    _    _      4       5     6      -       =       _                  _ _ _
+  _       _        _       ,        _    _    _      1       2     3      _       _                        _ _ _ _
+  _       _        _                      0           _       _     _                                 _ _
+)
+
+;; Navegacion para texto y modos estilo nvim.
+(deflayer nav
+  _       _        _        _      end    _    _      _    _     _     home     _       _    _             _ _ _ _
+  _       _        _        _        _    _    _    pgup   _     _      _       _       _    _             _ _ _ _
+  esc     _        _      pgdn       _    _   left   down up   right    _       _       _                  _ _ _
+  _       _       del      _        _    _    _      _    _     _      _       _                        _ _ _ _
+  _       _        _                      _           _    _     _                                 _ _
+)
+
+;; F-keys sobre la mano derecha y tilde en posicion facil.
+(deflayer fns
+  _       _        _        _        _    _    _      _    _     _      _       _       _    _             _ _ _ _
+  _       _        _        _        _    _    _     f7   f8    f9      _      esc      _    _             _ _ _ _
+  _       _        _        _        _    _    _     f4   f5    f6     f11     f12      _                  _ _ _
+  _       _        _        _        _    _  S-grv   f1   f2    f3      _       _                        _ _ _ _
+  _       _        _                     f10          _    _     _                                 _ _
+)

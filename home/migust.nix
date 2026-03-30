@@ -16,6 +16,14 @@ in
     source = ./nvim;
     recursive = true;
   };
+  xdg.configFile."alacritty/alacritty.toml".source = ./alacritty/alacritty.toml;
+  xdg.configFile."autostart/picom.desktop".text = ''
+    [Desktop Entry]
+    Type=Application
+    Name=picom
+    Hidden=true
+  '';
+  xdg.configFile."kanata/kanata.kbd".source = ./kanata/kanata.kbd;
   xdg.configFile."ghostty/config.ghostty".source = ./ghostty/config.ghostty;
   xdg.configFile."gtk-3.0/bookmarks".text = ''
     file://${homeDir}/Documents
@@ -36,6 +44,10 @@ in
     picom --config /etc/picom.conf &
     feh --randomize --bg-fill ${homeDir}/Pictures/Wallpapers/* &
   '';
+  home.file.".local/bin/tmux-main-client" = {
+    source = ./tmux-main-client.sh;
+    executable = true;
+  };
   home.file.".npmrc".source = ./npmrc;
   home.file.".tmux.conf".source = ./tmux.conf;
 
@@ -62,8 +74,11 @@ in
     };
 
     "org/gnome/desktop/input-sources" = {
-      sources = [ (mkTuple [ "xkb" "us+altgr-intl" ]) ];
-      xkb-options = [ ];
+      sources = [
+        (mkTuple [ "xkb" "us" ])
+        (mkTuple [ "xkb" "us+intl" ])
+      ];
+      xkb-options = [ "grp:alt_space_toggle" ];
     };
 
     "org/gnome/desktop/interface" = {
