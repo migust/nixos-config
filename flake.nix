@@ -26,7 +26,7 @@
           modules = [
             hostModule
             home-manager.nixosModules.home-manager
-            ({ pkgs, ... }: {
+            ({ pkgs, config, lib, ... }: {
               environment.systemPackages = [
                 zen-browser.packages.${pkgs.stdenv.hostPlatform.system}.default
               ];

@@ -22,6 +22,24 @@ in
 
   programs.home-manager.enable = true;
 
+  systemd.user.services.fcitx5 = {
+    Unit = {
+      Description = "Fcitx5 Input Method";
+      PartOf = [ "sway-session.target" ];
+      After = [ "sway-session.target" ];
+    };
+    Service = {
+      Type = "dbus";
+      BusName = "org.fcitx.Fcitx5";
+      ExecStart = "${pkgs.fcitx5}/bin/fcitx5";
+      Restart = "on-failure";
+      RestartSec = 1;
+    };
+    Install = {
+      WantedBy = [ "sway-session.target" ];
+    };
+  };
+
   xdg.enable = true;
   xdg.configFile."nvim" = {
     source = ./nvim;
@@ -186,77 +204,82 @@ in
       background-color: transparent;
     }
   '';
-  xdg.configFile."waybar/config".text = ''
-    {
-      "layer": "top",
-      "position": "top",
-      "height": 28,
-      "margin-top": 8,
-      "margin-left": 10,
-      "margin-right": 10,
-      "spacing": 8,
-      "modules-left": ["sway/workspaces", "sway/window"],
-      "modules-right": ["cpu", "memory", "network", "pulseaudio", "battery", "clock"],
+  programs.waybar = {
+    enable = true;
+    systemd = {
+      enable = true;
+      target = "sway-session.target";
+    };
+    settings = {
+      mainBar = {
+        layer = "top";
+        position = "top";
+        height = 30;
+        margin-top = 8;
+        margin-left = 10;
+        margin-right = 10;
+        spacing = 8;
+        modules-left = [ "sway/workspaces" "sway/window" ];
+        modules-right = [ "cpu" "memory" "network" "pulseaudio" "battery" "clock" ];
 
-      "sway/workspaces": {
-        "disable-scroll": true,
-        "all-outputs": true,
-        "format": "{name}"
-      },
+        "sway/workspaces" = {
+          disable-scroll = true;
+          all-outputs = true;
+          format = "{name}";
+        };
 
-      "sway/window": {
-        "max-length": 70,
-        "separate-outputs": true
-      },
+        "sway/window" = {
+          max-length = 70;
+          separate-outputs = true;
+        };
 
-      "cpu": {
-        "format": "cpu {usage}%",
-        "interval": 2,
-        "states": {
-          "warning": 70,
-          "critical": 90
-        }
-      },
+        cpu = {
+          format = "cpu {usage}%";
+          interval = 2;
+          states = {
+            warning = 70;
+            critical = 90;
+          };
+        };
 
-      "memory": {
-        "format": "ram {}%",
-        "interval": 4,
-        "states": {
-          "warning": 75,
-          "critical": 90
-        }
-      },
+        memory = {
+          format = "ram {percentage}%";
+          interval = 4;
+          states = {
+            warning = 75;
+            critical = 90;
+          };
+        };
 
-      "network": {
-        "format-wifi": "wifi {essid}",
-        "format-ethernet": "eth",
-        "format-disconnected": "offline",
-        "tooltip-format": "{ifname} via {gwaddr}"
-      },
+        network = {
+          format-wifi = "wifi {essid}";
+          format-ethernet = "eth";
+          format-disconnected = "offline";
+          tooltip-format = "{ifname} via {gwaddr}";
+        };
 
-      "pulseaudio": {
-        "format": "vol {volume}%",
-        "format-muted": "mute"
-      },
+        pulseaudio = {
+          format = "vol {volume}%";
+          format-muted = "mute";
+        };
 
-      "battery": {
-        "format": "bat {capacity}%",
-        "format-charging": "bat {capacity}%+",
-        "format-plugged": "bat {capacity}%"
-      },
+        battery = {
+          format = "bat {capacity}%";
+          format-charging = "bat {capacity}%+";
+          format-plugged = "bat {capacity}%";
+        };
 
-      "clock": {
-        "format": "{:%a %d %b  %H:%M}"
-      }
-    }
-  '';
-  xdg.configFile."waybar/style.css".text = ''
+        clock = {
+          format = "{:%a %d %b  %H:%M}";
+        };
+      };
+    };
+    style = ''
     * {
       border: none;
       border-radius: 0;
       font-family: "JetBrainsMono Nerd Font";
       font-size: 12px;
-      min-height: 0;
     }
 
     window#waybar {
@@ -281,7 +304,7 @@ in
       color: #dbe4ee;
       border: 1px solid rgba(51, 65, 85, 0.75);
       border-radius: 12px;
-      padding: 0 10px;
+      padding: 2px 10px;
       margin: 0 2px;
     }
 
@@ -290,8 +313,8 @@ in
     }
 
     #workspaces button {
-      padding: 0 9px;
-      margin: 3px 3px;
+      padding: 2px 9px;
+      margin: 1px 3px;
       border-radius: 8px;
       color: #cbd5e1;
       background: transparent;
@@ -332,6 +355,7 @@ in
       color: #f87171;
     }
   '';
+  };
   xdg.configFile."sway/config".text = ''
     set $mod Mod4
     set $left h
@@ -344,16 +368,19 @@ in
     default_floating_border pixel 2
     focus_follows_mouse yes
 
+    input type:keyboard {
+        xkb_layout us,us
+        xkb_variant intl,altgr-intl
+        xkb_options grp:alt_space_toggle
+    }
+
     output * bg #0f172a solid_color
 
-    exec_always --no-startup-id dbus-update-activation-environment --systemd DISPLAY WAYLAND_DISPLAY SWAYSOCK XDG_CURRENT_DESKTOP=sway XDG_SESSION_TYPE=wayland
-    exec_always --no-startup-id systemctl --user import-environment DISPLAY WAYLAND_DISPLAY SWAYSOCK XDG_CURRENT_DESKTOP XDG_SESSION_TYPE DBUS_SESSION_BUS_ADDRESS
-    exec_always --no-startup-id systemctl --user start sway-session.target
-
+    exec_always --no-startup-id sh -c 'dbus-update-activation-environment --systemd DISPLAY WAYLAND_DISPLAY SWAYSOCK XDG_CURRENT_DESKTOP=sway XDG_SESSION_TYPE=wayland GTK_IM_MODULE QT_IM_MODULE XMODIFIERS && systemctl --user import-environment DISPLAY WAYLAND_DISPLAY SWAYSOCK XDG_CURRENT_DESKTOP XDG_SESSION_TYPE DBUS_SESSION_BUS_ADDRESS GTK_IM_MODULE QT_IM_MODULE XMODIFIERS && systemctl --user start sway-session.target'
     exec_always --no-startup-id sh -c 'wallpaper="$(find "$HOME/Pictures/Wallpapers" -maxdepth 2 -type f \( -iname "*.jpg" -o -iname "*.jpeg" -o -iname "*.png" -o -iname "*.webp" -o -iname "*.jxl" \) | shuf -n 1)"; if [ -n "$wallpaper" ]; then exec swaybg -i "$wallpaper" -m fill; else exec swaybg -c "#0f172a"; fi'
     exec_always --no-startup-id mako
 
-    bindsym $mod+Return exec env -u DISPLAY GDK_BACKEND=wayland GTK_USE_PORTAL=0 GTK_IM_MODULE=wayland QT_IM_MODULE=wayland XMODIFIERS=@im=none ${pkgs.ghostty}/bin/ghostty
+    bindsym $mod+Return exec sh -c 'systemctl --user start fcitx5.service && env -u DISPLAY GDK_BACKEND=wayland GTK_USE_PORTAL=0 ${pkgs.ghostty}/bin/ghostty'
     bindsym $mod+d exec ${pkgs.rofi}/bin/rofi -show drun
     bindsym XF86MonBrightnessUp exec ${pkgs.brightnessctl}/bin/brightnessctl set +5%
     bindsym XF86MonBrightnessDown exec ${pkgs.brightnessctl}/bin/brightnessctl set 5%-
@@ -415,10 +442,6 @@ in
       bindsym Return mode default
       bindsym Escape mode default
     }
-
-    bar {
-      swaybar_command waybar
-    }
   '';
   xdg.configFile."gtk-3.0/bookmarks".text = ''
     file://${homeDir}/Documents
@@ -470,8 +493,8 @@ in
 
     "org/gnome/desktop/input-sources" = {
       sources = [
-        (mkTuple [ "xkb" "us" ])
         (mkTuple [ "xkb" "us+intl" ])
+        (mkTuple [ "xkb" "us+altgr-intl" ])
       ];
       xkb-options = [ "grp:alt_space_toggle" ];
     };

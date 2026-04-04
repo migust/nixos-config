@@ -19,6 +19,11 @@ in
   time.timeZone = "America/La_Paz";
 
   i18n.defaultLocale = "en_US.UTF-8";
+  i18n.inputMethod = {
+    enable = true;
+    type = "fcitx5";
+    fcitx5.addons = with pkgs; [ fcitx5-gtk ];
+  };
   i18n.extraLocaleSettings = {
     LC_ADDRESS = "es_BO.UTF-8";
     LC_IDENTIFICATION = "es_BO.UTF-8";
@@ -30,7 +35,6 @@ in
     LC_TELEPHONE = "es_BO.UTF-8";
     LC_TIME = "es_BO.UTF-8";
   };
-
   services.xserver.enable = true;
   services.displayManager.gdm.enable = true;
   services.desktopManager.gnome.enable = true;
@@ -57,7 +61,8 @@ in
     config.sway = {
       default = [ "gtk" ];
       "org.freedesktop.impl.portal.ScreenCast" = [ "wlr" ];
-      "org.freedesktop.impl.portal.ScreenShot" = [ "wlr" ];
+      "org.freedesktop.impl.portal.Screenshot" = [ "wlr" ];
+      "org.freedesktop.impl.portal.Secret" = [ "gnome-keyring" ];
     };
   };
 
@@ -179,9 +184,9 @@ in
 
   systemd.user.services.polkit-gnome-authentication-agent-1 = {
     description = "polkit-gnome-authentication-agent-1";
-    wantedBy = [ "graphical-session.target" ];
-    wants = [ "graphical-session.target" ];
-    after = [ "graphical-session.target" ];
+    wantedBy = [ "graphical-session.target" "sway-session.target" ];
+    wants = [ "graphical-session.target" "sway-session.target" ];
+    after = [ "graphical-session.target" "sway-session.target" ];
     serviceConfig = {
       Type = "simple";
       ExecStart = "${pkgs.polkit_gnome}/libexec/polkit-gnome-authentication-agent-1";
