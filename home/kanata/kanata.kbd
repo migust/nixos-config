@@ -10,6 +10,7 @@
   lsft z    x    c    v    b    n    m    ,    .    /    rsft            kp1  kp2 kp3 kprt
   lctl lmet lalt           spc            ralt menu rctl                 kp0  kp.
 )
+
 (defvar
   tap-time 175
   hold-time 230
@@ -21,10 +22,11 @@
   g  (tap-hold $tap-time $hold-time g (layer-toggle fns))
   r  (tap-hold $tap-time $hold-time r (layer-toggle symbols))
   /  (tap-hold $tap-time $hold-time / (layer-toggle numbers))
+  b  (tap-hold $tap-time $hold-time b (layer-while-held tmux))
   caps (tap-hold $tap-time $hold-time caps lmet)
 
   dollar S-4
-  arrow (macro - S-.)
+  arrow (macro S-- S-.)
   dcolon (macro S-; S-;)
   fat-arrow (macro = S-.)
   lpar S-9
@@ -36,39 +38,74 @@
   at S-2
   hash S-3
   pipe S-\
+  bslash \
   underscore S--
   virgulilla (macro S-grv S-grv)
   plus S-=
   asterisk S-8
   percent S-5
+  dquote S-'
+  num1 1
+  num2 2
+  num3 3
+  num4 4
+  num5 5
+  num6 6
+  num7 7
+  num8 8
+  num9 9
+  num0 0
 
+  tmux-left (macro C-b h)
+  tmux-down (macro C-b j)
+  tmux-up (macro C-b k)
+  tmux-right (macro C-b l)
+  tmux-split-v (macro C-b S-5)
+  tmux-split-h (macro C-b 20 S-' spc)
+  tmux-new (macro C-b c)
+  tmux-kill (macro C-b x)
+  tmux-zoom (macro C-b z)
+  tmux-next (macro C-b n)
+  tmux-prev (macro C-b p)
+  tmux-rotate (macro C-b o)
+  tmux-last-pane (macro C-b ;)
+  tmux-copy-mode (macro C-b [)
+  tmux-1 (macro C-b @num1)
+  tmux-2 (macro C-b @num2)
+  tmux-3 (macro C-b @num3)
+  tmux-4 (macro C-b @num4)
+  tmux-5 (macro C-b @num5)
+  tmux-6 (macro C-b @num6)
+  tmux-7 (macro C-b @num7)
+  tmux-8 (macro C-b @num8)
+  tmux-9 (macro C-b @num9)
+  tmux-0 (macro C-b @num0)
 )
-(deflayer base
 
+(deflayer base
   grv  1    2    3    4    5    6    7    8    9    0    -    =    bspc  nlck kp/ kp* kp-
   tab  q    w    e    @r   t    y    u    i    o    p    [    ]    \     kp7  kp8 kp9 kp+
- @caps a    s    d    f   @g   h    j    k    l   @;     '   ret        kp4  kp5 kp6
-  lsft z    x    c    v    b    n    m    ,    .   @/    rsft            kp1  kp2 kp3 kprt
-  lctl lmet  lalt          spc           ralt rmet rctl                 kp0  kp.
-
+  @caps a    s    d    f   @g   h    j    k    l   @;     '   ret        kp4  kp5 kp6
+  lsft z    x    c    v   @b    n    m    ,    .   @/    rsft            kp1  kp2 kp3 kprt
+  lctl lmet lalt          spc           ralt rmet rctl                 kp0  kp.
 )
 
 ;; Simbolos frecuentes para PHP, Laravel y edicion de codigo.
 (deflayer symbols
-  _       _        _        _        _    _    _        _         _        _           _            _          _    _             _ _ _ _
-  _       _        _        _        _    _    @dollar  @arrow    @fat-arrow @dcolon   @at          @hash     _    _             _ _ _ _
-  esc     _        _        _        _    _    @lpar    @rpar     @lbrace   @rbrace    @lsqb        @rsqb     _                  _ _ _
-  _       _        _        _        _    _    /        \         @pipe      @underscore _           _                        _ _ _ _
-  _       _        _                     _                  _        _           _                                 _ _
+  _       _        _        _        _    _    _        _          _          _         _        _        _    _             _ _ _ _
+  _       _        _        _        _    _    @dollar  @arrow     @fat-arrow @dcolon   @at      @hash    _    _             _ _ _ _
+  esc     _        _        _        _    _    @lpar    @rpar      @lbrace    @rbrace   @lsqb    @rsqb    _                  _ _ _
+  _       _        _        _        _   @b    /        \          @pipe      @underscore _       _                        _ _ _ _
+  _       _        _                     _                  _        _          _                                 _ _
 )
 
 ;; Capa numerica principal.
 (deflayer numbers
-  _       _        _        _        _    _    _      _       _     _      _       _       _    _             _ _ _ _
-  _       _        _        =      @percent @asterisk _      7       8     9      .       _       _    _             _ _ _ _
-  _      @plus     -       /        _    _    _      4       5     6      -       =       _                  _ _ _
-  _       _        _       ,        _    _    _      1       2     3      _       _                        _ _ _ _
-  _       _        _                      0           _       _     _                                 _ _
+  _       _        _        _        _         _         _      _       _     _      _       _       _    _             _ _ _ _
+  _       _        _        =      @percent  @asterisk   _      7       8     9      .       _       _    _             _ _ _ _
+  _      @plus     -       /        _         _         _      4       5     6      -       =       _                  _ _ _
+  _       _        _       ,        _        @b         _      1       2     3      _       _                        _ _ _ _
+  _       _        _                      0             _       _       _                                 _ _
 )
 
 ;; Navegacion para texto y modos estilo nvim.
@@ -76,7 +113,7 @@
   _       _        _        _      end    _    _      _    _     _     home     _       _    _             _ _ _ _
   _       _        _        _        _    _    _    pgup   _     _      _       _       _    _             _ _ _ _
   esc     _        _      pgdn       _    _   left   down up   right    _       _       _                  _ _ _
-  _       _       del      _        _    _    _      _    _     _      _       _                        _ _ _ _
+  _       _       del      _        _   @b    _      _    _     _      _       _                        _ _ _ _
   _       _        _                      _           _    _     _                                 _ _
 )
 
@@ -85,6 +122,14 @@
   _       _        _        _        _    _    _      _    _     _      _       _       _    _             _ _ _ _
   _       _        _        _        _    _    _     f7   f8    f9      _      esc      _    _             _ _ _ _
   _       _        _        _        _    _    _     f4   f5    f6     f11     f12      _                  _ _ _
-  _       _        _        _        _    _  S-grv   f1   f2    f3      _       _                        _ _ _ _
+  _       _        _        _        _   @b  S-grv   f1   f2    f3      _       _                        _ _ _ _
   _       _        _                     f10          _    _     _                                 _ _
+)
+
+(deflayer tmux
+  _        @tmux-1 @tmux-2 @tmux-3 @tmux-4 @tmux-split-v @tmux-6 @tmux-7 @tmux-8 @tmux-9 @tmux-0 _  _ _ _ _ _ _
+  _        _       _       _       _       @tmux-new _       _       _       @tmux-rotate _       @tmux-copy-mode _ _ _ _ _ _
+  _        _       _       _       _       _       @tmux-left @tmux-down @tmux-up @tmux-right @tmux-last-pane @tmux-split-h _ _ _ _
+  _        @tmux-zoom @tmux-kill @tmux-new _ @b    @tmux-next _ _ _ _ _ _ _ _ _
+  _        _       _                    _                  _       _       _                                 _ _
 )

@@ -1,1 +1,3 @@
 window-decoration = false
+background-opacity = 0.85
+shell-integration = none

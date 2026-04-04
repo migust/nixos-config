@@ -38,10 +38,27 @@ in
   services.xserver.windowManager.dwm.package = pkgs.dwm.override {
     conf = ./dwm-config.h;
   };
+  programs.sway = {
+    enable = true;
+    wrapperFeatures.gtk = true;
+  };
   services.xserver.xkb = {
     layout = "us,us";
     variant = ",intl";
     options = "grp:alt_space_toggle";
+  };
+
+  xdg.portal = {
+    enable = true;
+    extraPortals = with pkgs; [
+      xdg-desktop-portal-wlr
+      xdg-desktop-portal-gtk
+    ];
+    config.sway = {
+      default = [ "gtk" ];
+      "org.freedesktop.impl.portal.ScreenCast" = [ "wlr" ];
+      "org.freedesktop.impl.portal.ScreenShot" = [ "wlr" ];
+    };
   };
 
   services.printing.enable = true;
@@ -75,6 +92,21 @@ in
     mySlstatus
     pkgs.polkit_gnome
   ] ++ (with pkgs; [
+    sway
+    waybar
+    foot
+    rofi
+    mako
+    swaybg
+    wl-clipboard
+    cliphist
+    grim
+    slurp
+    satty
+    wlsunset
+    playerctl
+    pamixer
+    pavucontrol
     neovim
     git
     curl
@@ -100,6 +132,7 @@ in
     bubblewrap
     ghostty
     alacritty
+    kanata
     tmux
     dmenu
     fzf
@@ -108,10 +141,13 @@ in
     wireshark
     lazygit
     insomnia
+    dbeaver-bin
     libreoffice
     onlyoffice-desktopeditors
+    masterpdfeditor
     zathura
     gimp3
+    inkscape
     typst
     tinymist
     chromium
@@ -130,6 +166,14 @@ in
   ]);
 
   virtualisation.docker.enable = true;
+
+  services.kanata = {
+    enable = true;
+    keyboards.main = {
+      configFile = ./home/kanata/kanata.kbd;
+      devices = [ ];
+    };
+  };
 
   security.polkit.enable = true;
 
@@ -178,15 +222,20 @@ in
 
     interactiveShellInit = ''
       export HISTCONTROL=ignoreboth:erasedups
+      export HISTIGNORE='ls:ll:la:l:pwd:clear:history:exit:bg:fg'
       export HISTSIZE=10000
       export HISTFILESIZE=20000
+      export HISTTIMEFORMAT='%F %T '
       shopt -s histappend
       shopt -s cmdhist
+      shopt -s lithist
 
       shopt -s autocd
       shopt -s cdspell
       shopt -s dirspell
       shopt -s checkwinsize
+      shopt -s extglob
+      shopt -s progcomp_alias
 
       shopt -s globstar
       shopt -s nullglob
@@ -195,6 +244,16 @@ in
       export EDITOR="nvim"
       export PAGER="less"
       export LESS="-R"
+
+      bind 'set completion-ignore-case on'
+      bind 'set completion-map-case on'
+      bind 'set show-all-if-ambiguous on'
+      bind 'set menu-complete-display-prefix on'
+      bind 'set colored-stats on'
+      bind 'set colored-completion-prefix on'
+      bind 'set visible-stats on'
+      bind 'set mark-symlinked-directories on'
+      bind 'set page-completions off'
 
       [[ -d "$HOME/.cargo/bin" ]] && export PATH="$HOME/.cargo/bin:$PATH"
       [[ -d "$HOME/.local/bin" ]] && export PATH="$HOME/.local/bin:$PATH"
@@ -212,10 +271,23 @@ in
       fi
 
       if command -v fzf >/dev/null 2>&1; then
+        export FZF_DEFAULT_COMMAND='fd --type f --hidden --follow --exclude .git'
         export FZF_COMPLETION_TRIGGER='**'
         export FZF_DEFAULT_OPTS='--height 40% --layout=reverse --border'
         export FZF_CTRL_T_OPTS='--preview="if [ -d {} ]; then ls -la {}; else head -100 {}; fi"'
         export FZF_ALT_C_OPTS='--preview="ls -la {}"'
+
+        if command -v fd >/dev/null 2>&1; then
+          export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
+
+          _fzf_compgen_path() {
+            fd --hidden --follow --exclude .git . "$1"
+          }
+
+          _fzf_compgen_dir() {
+            fd --type d --hidden --follow --exclude .git . "$1"
+          }
+        fi
       fi
 
       mkcd() { mkdir -p "$1" && cd "$1"; }
@@ -252,7 +324,7 @@ in
       }
 
       set_prompt() {
-        local exit_code=$?
+        local exit_code=''${1:-$?}
         local reset color_dir color_git color_symbol symbol
         reset='\[\e[0m\]'
         color_dir='\[\e[1;34m\]'
@@ -270,16 +342,23 @@ in
         fi
         PS1+=" "
       }
-      PROMPT_COMMAND=set_prompt
 
-      echo -ne '\e[6 q'
+      __prompt_command() {
+        local exit_code=$?
+        history -a
+        history -n
+        set_prompt "$exit_code"
+      }
+      PROMPT_COMMAND=__prompt_command
 
       if [ -f ${pkgs.blesh}/share/blesh/ble.sh ]; then
         source ${pkgs.blesh}/share/blesh/ble.sh
         ble-import -d integration/fzf-completion
         ble-import -d integration/fzf-key-bindings
+        ble-import -d integration/nix-completion
         bleopt complete_auto_complete=1
         bleopt complete_auto_delay=180
+        bleopt complete_menu_style=desc
         ble-face -s auto_complete fg=245
       fi
 

@@ -6,3 +6,4 @@ result-*
 *.swo
 *.hm-backup
 flake.lock.pre-hm
+hardware-configuration.nix
