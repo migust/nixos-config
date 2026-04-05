@@ -1,3 +1,4 @@
-window-decoration = false
+window-decoration = server
 background-opacity = 0.85
 shell-integration = none
+keybind = ctrl+shift+space=write_screen_file:open

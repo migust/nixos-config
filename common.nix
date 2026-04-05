@@ -19,11 +19,6 @@ in
   time.timeZone = "America/La_Paz";
 
   i18n.defaultLocale = "en_US.UTF-8";
-  i18n.inputMethod = {
-    enable = true;
-    type = "fcitx5";
-    fcitx5.addons = with pkgs; [ fcitx5-gtk ];
-  };
   i18n.extraLocaleSettings = {
     LC_ADDRESS = "es_BO.UTF-8";
     LC_IDENTIFICATION = "es_BO.UTF-8";
@@ -42,28 +37,17 @@ in
   services.xserver.windowManager.dwm.package = pkgs.dwm.override {
     conf = ./dwm-config.h;
   };
-  programs.sway = {
-    enable = true;
-    wrapperFeatures.gtk = true;
-  };
   services.xserver.xkb = {
     layout = "us,us";
-    variant = ",intl";
+    variant = "altgr-intl,intl";
     options = "grp:alt_space_toggle";
   };
 
   xdg.portal = {
     enable = true;
     extraPortals = with pkgs; [
-      xdg-desktop-portal-wlr
       xdg-desktop-portal-gtk
     ];
-    config.sway = {
-      default = [ "gtk" ];
-      "org.freedesktop.impl.portal.ScreenCast" = [ "wlr" ];
-      "org.freedesktop.impl.portal.Screenshot" = [ "wlr" ];
-      "org.freedesktop.impl.portal.Secret" = [ "gnome-keyring" ];
-    };
   };
 
   services.printing.enable = true;
@@ -94,21 +78,11 @@ in
   ];
 
   environment.systemPackages = [
+    mySlock
     mySlstatus
     pkgs.polkit_gnome
   ] ++ (with pkgs; [
-    sway
-    waybar
-    foot
     rofi
-    mako
-    swaybg
-    wl-clipboard
-    cliphist
-    grim
-    slurp
-    satty
-    wlsunset
     playerctl
     pamixer
     pavucontrol
@@ -137,6 +111,7 @@ in
     bubblewrap
     ghostty
     alacritty
+    devour
     kanata
     tmux
     dmenu
@@ -184,9 +159,9 @@ in
 
   systemd.user.services.polkit-gnome-authentication-agent-1 = {
     description = "polkit-gnome-authentication-agent-1";
-    wantedBy = [ "graphical-session.target" "sway-session.target" ];
-    wants = [ "graphical-session.target" "sway-session.target" ];
-    after = [ "graphical-session.target" "sway-session.target" ];
+    wantedBy = [ "graphical-session.target" ];
+    wants = [ "graphical-session.target" ];
+    after = [ "graphical-session.target" ];
     serviceConfig = {
       Type = "simple";
       ExecStart = "${pkgs.polkit_gnome}/libexec/polkit-gnome-authentication-agent-1";
@@ -348,12 +323,29 @@ in
         PS1+=" "
       }
 
+      __set_terminal_title() {
+        [ -t 1 ] || return 0
+        case "$TERM" in
+          dumb) return 0 ;;
+        esac
+        printf '\033]0;%s\007' "$1"
+      }
+
+      __preexec_set_title() {
+        case "$BASH_COMMAND" in
+          __prompt_command|__preexec_set_title) return 0 ;;
+        esac
+        __set_terminal_title "$BASH_COMMAND"
+      }
+
       __prompt_command() {
         local exit_code=$?
         history -a
         history -n
         set_prompt "$exit_code"
+        __set_terminal_title "$USER@$(hostname -s): ''${PWD/#$HOME/~}"
       }
+      trap '__preexec_set_title' DEBUG
       PROMPT_COMMAND=__prompt_command
 
       if [ -f ${pkgs.blesh}/share/blesh/ble.sh ]; then
@@ -377,11 +369,6 @@ in
   programs.wireshark.enable = true;
 
   hardware.brillo.enable = true;
-
-  services.kanata = {
-    enable = true;
-    keyboards.default.configFile = ./home/kanata/kanata.kbd;
-  };
 
   environment.etc."picom.conf".source = ./picom.conf;
 }
